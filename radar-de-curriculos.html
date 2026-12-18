@@ -1,0 +1,238 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Radar de currículos</title>
+<meta name="claude:search" content="Painel de cards com 29 hospitais e laboratórios de São Paulo perto do CEP 04130-070. Cada card mostra distância de ida e volta, tempo, rota de metrô ou ônibus, onde enviar currículo e um botão que marca o currículo como enviado e conta os dias, do verde ao vermelho. Também chamado de tracker de candidaturas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: cabeçalho com progresso, filtros, grade de cards de largura mínima 300px */
+/* Tema branco-caramelo com cards de vidro */
+:root{
+  --bg:#f9f2e7;--surface:rgba(255,255,255,.55);--ink:#3a2a1b;--muted:#7a6350;
+  --line:rgba(150,105,55,.28);--accent:#8f5513;--accent-soft:rgba(205,145,65,.2);
+  --lab:#7a4b1f;--lab-soft:rgba(122,75,31,.14);
+  --glass-bg:rgba(255,255,255,.15);--glass-edge:rgba(255,255,255,.3);
+  --glass-shadow:0 8px 32px rgba(120,80,30,.14),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 28px 14px rgba(255,255,255,1);
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1f1710;--surface:rgba(255,255,255,.07);--ink:#f4e8d6;--muted:#c2a98a;
+  --line:rgba(230,180,110,.25);--accent:#e8b06a;--accent-soft:rgba(232,176,106,.16);
+  --lab:#e6c397;--lab-soft:rgba(230,195,151,.14);
+  --glass-bg:rgba(255,255,255,.07);--glass-edge:rgba(255,235,205,.2);
+  --glass-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,235,205,.25),inset 0 0 24px 8px rgba(255,235,205,.05);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1f1710;--surface:rgba(255,255,255,.07);--ink:#f4e8d6;--muted:#c2a98a;
+  --line:rgba(230,180,110,.25);--accent:#e8b06a;--accent-soft:rgba(232,176,106,.16);
+  --lab:#e6c397;--lab-soft:rgba(230,195,151,.14);
+  --glass-bg:rgba(255,255,255,.07);--glass-edge:rgba(255,235,205,.2);
+  --glass-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,235,205,.25),inset 0 0 24px 8px rgba(255,235,205,.05);
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+a{color:var(--accent)}
+header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:flex-end;margin-bottom:20px}
+header>div{min-width:0}
+h1{font-family:var(--font-head);font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;max-width:60ch}
+.progress{min-width:min(100%,260px)}
+.progress b{font-family:var(--font-head);font-size:1.6rem}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.legend{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:12px}
+.legend i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(130 70% 36%),hsl(65 70% 36%),hsl(0 70% 36%))}
+.tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:auto}
+select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.top h2{font-family:var(--font-head);font-size:1.08rem;line-height:1.25;margin:0;text-wrap:balance;min-width:0}
+.tag{flex:none;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.lab{background:var(--lab-soft);color:var(--lab)}
+.kind{margin:-8px 0 0;color:var(--muted);font-size:12.5px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nums div{background:var(--bg);border-radius:8px;padding:8px 10px;min-width:0}
+.nums small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.nums b{font-family:var(--font-head);font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nums b span{font-size:.75rem;font-weight:500;color:var(--muted)}
+.time{display:flex;gap:8px;align-items:baseline;font-size:13.5px}
+.time b{font-variant-numeric:tabular-nums}
+.how{margin:0;color:var(--muted);font-size:13.5px}
+.routes{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;font-weight:500;text-decoration:none;padding:7px 12px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.cv{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.cv h3{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.conf{font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;padding:2px 8px;border-radius:999px}
+.conf.alta{background:var(--ok-soft);color:var(--ok-ink)}
+.conf.media,.conf.baixa{background:var(--warn-soft);color:var(--warn-ink)}
+.cv p{margin:0;font-size:13.5px}
+.send{width:100%;font:inherit;border:0;border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;
+  display:flex;flex-direction:column;gap:2px;background:var(--bg);color:var(--ink);border:1px dashed var(--muted);transition:background-color .3s}
+.send .l1{font-weight:600;font-size:15px}
+.send .l2{font-size:12.5px;opacity:.9}
+.send.on{border:1px solid transparent;color:#fff;background:hsl(var(--h) 70% 34%)}
+.send:active{transform:scale(.99)}
+.clear{align-self:flex-start;background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.empty{grid-column:1/-1;color:var(--muted);padding:32px 0;text-align:center}
+.foot{margin-top:28px;color:var(--muted);font-size:12.5px;max-width:80ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{background:
+  radial-gradient(520px 420px at 8% 6%,rgba(222,170,98,.55),transparent 70%),
+  radial-gradient(620px 480px at 92% 30%,rgba(201,140,70,.38),transparent 70%),
+  radial-gradient(560px 460px at 20% 95%,rgba(236,196,140,.5),transparent 70%),
+  var(--bg);background-attachment:fixed;color:var(--ink)}
+.card{width:auto;background:var(--glass-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-radius:20px;border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);pointer-events:none}
+.card::after{content:'';position:absolute;top:0;left:0;width:1px;height:100%;
+  background:linear-gradient(180deg,rgba(255,255,255,.8),transparent,rgba(255,255,255,.3));pointer-events:none}
+.nums div{background:rgba(255,255,255,.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nums div{background:rgba(255,255,255,.06)}}
+:root[data-theme="dark"] .nums div{background:rgba(255,255,255,.06)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.cv{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;margin-top:auto}
+.sq{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--glass-edge);
+  background:var(--glass-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  box-shadow:0 4px 16px rgba(120,80,30,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 14px 5px rgba(255,255,255,.7);
+  color:var(--muted);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;transition:background-color .3s,transform .08s}
+.sq b{font-family:var(--font-body);font-size:.85rem;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums;opacity:.8}
+.sq small{font-size:8px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.sq.on{color:hsl(var(--h) 45% 30%);background:hsl(var(--h) 60% 55% / .2);border-color:hsl(var(--h) 60% 70% / .4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sq{box-shadow:0 4px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,235,205,.25)}
+ :root:not([data-theme="light"]) .sq.on{color:hsl(var(--h) 80% 78%)}}
+.sq:active{transform:scale(.94)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="progress" aria-live="polite">
+      <div><b id="count">0</b> <span id="of" class="sub"></span></div>
+      <div class="bar"><i id="fill"></i></div>
+      <div class="legend"><span>hoje</span><i></i><span>3+ dias</span></div>
+    </div>
+  </header>
+
+  <div class="tools">
+    <div class="chips" id="chips" role="group" aria-label="Filtros">
+      <button class="chip" data-f="all" aria-pressed="true">Todos</button>
+      <button class="chip" data-f="hosp" aria-pressed="false">Hospitais</button>
+      <button class="chip" data-f="lab" aria-pressed="false">Laboratórios</button>
+      <button class="chip" data-f="pend" aria-pressed="false">Ainda não enviei</button>
+      <button class="chip" data-f="sent" aria-pressed="false">Já enviei</button>
+    </div>
+    <label for="sort">Ordenar por
+      <select id="sort">
+        <option value="size">Maior porte primeiro</option><option value="km">Mais perto primeiro</option>
+        <option value="old">Enviado há mais tempo primeiro</option>
+      </select>
+    </label>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <p class="foot">O quadrado guarda a data do último envio neste navegador. Cada aperto atualiza a data para agora; não tem desfazer. Só estão aqui instituições com portal de vagas confirmado: Sepaco (Pandapé), São Camilo e Dom Alvarenga (Vagas.com), Einstein (einstein.br/carreiras), Grupo Fleury, Dasa, Rede D'Or, Prevent Senior, BP e Oswaldo Cruz.</p>
+</div>
+
+<script>
+const DATA=[{"id": "fleury-ch-cara-klabin", "n": "Fleury Chácara Klabin", "km": 1.4, "t": "15–20 min", "how": "Metrô Chácara Klabin (R. Vergueiro)", "ty": "Laboratório", "lab": true, "lat": "-23.59482", "lon": "-46.62322", "site": "https://www.fleury.com.br/unidades/chacara-klabin", "cv": {"url": "https://trabalheconosco.vagas.com.br/grupo-fleury/oportunidades?division_name=Fleury&division_id=81605", "how": "Escolha a vaga no portal do Grupo Fleury e candidate-se. A participação é gratuita.", "conf": "alta"}, "p": 100}, {"id": "fleury-ipiranga", "n": "Fleury Ipiranga", "km": 1.7, "t": "25–30 min", "how": "Ônibus pela Av. Nazaré", "ty": "Laboratório", "lab": true, "lat": "-23.59517", "lon": "-46.61021", "site": "https://www.fleury.com.br/", "cv": {"url": "https://trabalheconosco.vagas.com.br/grupo-fleury/oportunidades?division_name=Fleury&division_id=81605", "how": "Escolha a vaga no portal do Grupo Fleury e candidate-se. A participação é gratuita.", "conf": "alta"}, "p": 100}, {"id": "hospital-e-maternidade-sepaco", "n": "Hospital e Maternidade Sepaco", "km": 1.8, "t": "20–30 min", "how": "Ônibus pela região da R. Vergueiro, ou metrô até Santos-Imigrantes + caminhada", "ty": "Privado", "lab": false, "lat": "-23.59513", "lon": "-46.62777", "site": "https://www.sepaco.org.br/", "cv": {"url": "https://sepaco.pandape.infojobs.com.br/", "how": "Portal de vagas do Sepaco (Pandapé). Cadastre o currículo e candidate-se. Vale para todas as unidades do Sepaco.", "conf": "alta"}, "p": 9}, {"id": "einstein-ch-cara-klabin", "n": "Einstein Unidade Chácara Klabin", "km": 1.9, "t": "15–25 min", "how": "Ônibus pela Av. Ricardo Jafet ou metrô Chácara Klabin + caminhada", "ty": "Privado (Einstein)", "lab": false, "lat": "-23.59092", "lon": "-46.62099", "site": "https://www.einstein.br/estrutura/unidades/chacara-klabin", "cv": {"url": "https://www.einstein.br/carreiras", "how": "Candidate-se no portal de carreiras do Einstein e filtre pela unidade. As vagas dos hospitais públicos geridos pelo Einstein ficam no mesmo portal.", "conf": "alta"}, "p": 14}, {"id": "delboni-ricardo-jafet", "n": "Delboni Ricardo Jafet", "km": 2.0, "t": "15–25 min", "how": "Ônibus pela Av. Ricardo Jafet", "ty": "Laboratório", "lab": true, "lat": "-23.59004", "lon": "-46.62069", "site": "https://delboni.com.br/", "cv": {"url": "https://dasa.com.br/carreira", "how": "Crie um perfil no Gupy da Dasa e candidate-se. Vagas do tipo Banco mantêm seu perfil no banco de talentos.", "conf": "alta"}, "p": 100}, {"id": "lavoisier-shopping-metr-santa-cruz", "n": "Lavoisier Shopping Metrô Santa Cruz", "km": 2.7, "t": "25–30 min", "how": "Metrô Santa Cruz", "ty": "Laboratório", "lab": true, "lat": "-23.59867", "lon": "-46.63735", "site": "https://lavoisier.com.br/unidades/shopping-metro-santa-cruz", "cv": {"url": "https://dasa.com.br/carreira", "how": "Mesmo fluxo da Dasa: perfil no Gupy e candidatura à vaga da marca.", "conf": "alta"}, "p": 100}, {"id": "hermes-pardini-vila-mariana", "n": "Hermes Pardini Vila Mariana", "km": 2.7, "t": "15–25 min", "how": "Metrô Santa Cruz + caminhada", "ty": "Laboratório", "lab": true, "lat": "-23.59753", "lon": "-46.63686", "site": "https://hermespardini.com.br/", "cv": {"url": "https://trabalheconosco.vagas.com.br/grupo-fleury/oportunidades?division_name=Hermes+Pardini&division_id=81881", "how": "Candidate-se no portal do Grupo Fleury, filtrando por Hermes Pardini.", "conf": "alta"}, "p": 100}, {"id": "fleury-vila-mariana", "n": "Fleury Vila Mariana", "km": 2.8, "t": "25–30 min", "how": "Metrô Santa Cruz + caminhada", "ty": "Laboratório", "lab": true, "lat": "-23.60294", "lon": "-46.63903", "site": "https://www.fleury.com.br/unidades/vila-mariana", "cv": {"url": "https://trabalheconosco.vagas.com.br/grupo-fleury/oportunidades?division_name=Fleury&division_id=81605", "how": "Escolha a vaga no portal do Grupo Fleury e candidate-se. A participação é gratuita.", "conf": "alta"}, "p": 100}, {"id": "lavoisier-ipiranga-r-labatut", "n": "Lavoisier Ipiranga (R. Labatut)", "km": 2.8, "t": "20–30 min", "how": "Ônibus sentido Ipiranga", "ty": "Laboratório", "lab": true, "lat": "-23.59340", "lon": "-46.60173", "site": "https://lavoisier.com.br/", "cv": {"url": "https://dasa.com.br/carreira", "how": "Mesmo fluxo da Dasa: perfil no Gupy e candidatura à vaga da marca.", "conf": "alta"}, "p": 100}, {"id": "hospital-ipiranga", "n": "Hospital Ipiranga (Einstein)", "km": 3.0, "t": "25–35 min", "how": "Ônibus sentido Av. Nazaré", "ty": "Público estadual (gestão Einstein)", "lab": false, "lat": "-23.58434", "lon": "-46.61158", "site": null, "cv": {"url": "https://www.einstein.br/carreiras", "how": "Candidate-se no portal de carreiras do Einstein e filtre pela unidade. As vagas dos hospitais públicos geridos pelo Einstein ficam no mesmo portal.", "conf": "alta"}, "p": 4}, {"id": "hospital-s-o-camilo-ipiranga", "n": "Hospital São Camilo Ipiranga", "km": 3.2, "t": "25–35 min", "how": "Ônibus sentido Av. Nazaré", "ty": "Privado", "lab": false, "lat": "-23.58308", "lon": "-46.61208", "site": "https://hospitalsaocamilosp.org.br/ipiranga/", "cv": {"url": "https://www.vagas.com.br/empregos/hospital-sao-camilo", "how": "As vagas da Rede São Camilo ficam no Vagas.com. Escolha a vaga e filtre pela unidade (Ipiranga ou Pompeia).", "conf": "alta"}, "p": 8}, {"id": "einstein-vila-mariana", "n": "Einstein Unidade Vila Mariana", "km": 3.2, "t": "25–35 min", "how": "Metrô Santa Cruz ou Vila Mariana + caminhada", "ty": "Privado (Einstein)", "lab": false, "lat": "-23.59244", "lon": "-46.63875", "site": "https://www.einstein.br/estrutura/unidades/vila-mariana", "cv": {"url": "https://www.einstein.br/carreiras", "how": "Candidate-se no portal de carreiras do Einstein e filtre pela unidade. As vagas dos hospitais públicos geridos pelo Einstein ficam no mesmo portal.", "conf": "alta"}, "p": 16}, {"id": "complexo-hospitalar-heli-polis", "n": "Complexo Hospitalar Heliópolis (Einstein)", "km": 3.5, "t": "25–40 min", "how": "Ônibus sentido Sacomã", "ty": "Público estadual (gestão Einstein)", "lab": false, "lat": "-23.60827", "lon": "-46.59350", "site": null, "cv": {"url": "https://www.einstein.br/carreiras", "how": "Candidate-se no portal de carreiras do Einstein e filtre pela unidade. As vagas dos hospitais públicos geridos pelo Einstein ficam no mesmo portal.", "conf": "alta"}, "p": 3}, {"id": "delboni-vila-clementino", "n": "Delboni Vila Clementino", "km": 4.5, "t": "30–35 min", "how": "Metrô Santa Cruz ou AACD-Servidor + caminhada", "ty": "Laboratório", "lab": true, "lat": "-23.59547", "lon": "-46.65015", "site": "https://delboni.com.br/", "cv": {"url": "https://dasa.com.br/carreira", "how": "Crie um perfil no Gupy da Dasa e candidate-se. Vagas do tipo Banco mantêm seu perfil no banco de talentos.", "conf": "alta"}, "p": 100}, {"id": "lavoisier-metr-ana-rosa", "n": "Lavoisier Metrô Ana Rosa", "km": 4.5, "t": "25–35 min", "how": "Metrô Ana Rosa", "ty": "Laboratório", "lab": true, "lat": "-23.58052", "lon": "-46.63995", "site": "https://lavoisier.com.br/", "cv": {"url": "https://dasa.com.br/carreira", "how": "Mesmo fluxo da Dasa: perfil no Gupy e candidatura à vaga da marca.", "conf": "alta"}, "p": 100}, {"id": "fleury-indian-polis", "n": "Fleury Indianópolis", "km": 4.8, "t": "25–35 min", "how": "Ônibus pela Av. Indianópolis", "ty": "Laboratório", "lab": true, "lat": "-23.60681", "lon": "-46.65336", "site": "https://www.fleury.com.br/", "cv": {"url": "https://trabalheconosco.vagas.com.br/grupo-fleury/oportunidades?division_name=Fleury&division_id=81605", "how": "Escolha a vaga no portal do Grupo Fleury e candidate-se. A participação é gratuita.", "conf": "alta"}, "p": 100}, {"id": "delboni-para-so", "n": "Delboni Paraíso", "km": 5.1, "t": "25–35 min", "how": "Metrô Paraíso ou Ana Rosa + caminhada", "ty": "Laboratório", "lab": true, "lat": "-23.57694", "lon": "-46.64192", "site": "https://salomaozoppi.com.br/unidades/paraiso", "cv": {"url": "https://dasa.com.br/carreira", "how": "Crie um perfil no Gupy da Dasa e candidate-se. Vagas do tipo Banco mantêm seu perfil no banco de talentos.", "conf": "alta"}, "p": 100}, {"id": "hermes-pardini-moema", "n": "Hermes Pardini Moema", "km": 5.3, "t": "25–35 min", "how": "Ônibus pela região de Moema", "ty": "Laboratório", "lab": true, "lat": "-23.60404", "lon": "-46.65689", "site": "https://hermespardini.com.br/", "cv": {"url": "https://trabalheconosco.vagas.com.br/grupo-fleury/oportunidades?division_name=Hermes+Pardini&division_id=81881", "how": "Candidate-se no portal do Grupo Fleury, filtrando por Hermes Pardini.", "conf": "alta"}, "p": 100}, {"id": "hospital-sancta-maggiore-prevent-senior", "n": "Hospital Sancta Maggiore (Prevent Senior)", "km": 5.8, "t": "30–40 min", "how": "Metrô Paraíso + caminhada", "ty": "Privado", "lab": false, "lat": "-23.57081", "lon": "-46.64175", "site": "https://preventsenior.com.br/", "cv": {"url": "https://carreiras.preventsenior.com.br/", "how": "Candidate-se no portal da Prevent Senior, usando o filtro Hospitais Sancta Maggiore.", "conf": "alta"}, "p": 11}, {"id": "hospital-alem-o-oswaldo-cruz", "n": "Hospital Alemão Oswaldo Cruz", "km": 6.2, "t": "30–40 min", "how": "Metrô Alto do Ipiranga → Paraíso + caminhada", "ty": "Privado", "lab": false, "lat": "-23.56918", "lon": "-46.64374", "site": "https://www.hospitaloswaldocruz.org.br/", "cv": {"url": "https://hospitaloswaldocruz.gupy.io/", "how": "Candidate-se no Gupy ou entre no banco de talentos.", "conf": "alta"}, "p": 6}, {"id": "bp-benefic-ncia-portuguesa", "n": "BP - Beneficência Portuguesa", "km": 6.2, "t": "30–40 min", "how": "Metrô Alto do Ipiranga → Paraíso + L1 → Vergueiro + caminhada", "ty": "Privado filantrópico", "lab": false, "lat": "-23.56761", "lon": "-46.64177", "site": "http://www.bp.org.br/", "cv": {"url": "https://www.bp.org.br/institucional/trabalhe-conosco", "how": "Candidate-se pelo portal de vagas da BP (Gupy). Eles não cobram taxa nem pedem Pix.", "conf": "alta"}, "p": 2}, {"id": "fleury-para-so", "n": "Fleury Paraíso", "km": 6.4, "t": "30–40 min", "how": "Metrô Paraíso + caminhada", "ty": "Laboratório", "lab": true, "lat": "-23.56832", "lon": "-46.64572", "site": "https://www.fleury.com.br/", "cv": {"url": "https://trabalheconosco.vagas.com.br/grupo-fleury/oportunidades?division_name=Fleury&division_id=81605", "how": "Escolha a vaga no portal do Grupo Fleury e candidate-se. A participação é gratuita.", "conf": "alta"}, "p": 100}, {"id": "einstein-ibirapuera", "n": "Einstein Unidade Ibirapuera", "km": 6.8, "t": "30–40 min", "how": "Metrô AACD-Servidor ou Santa Cruz + ônibus ou caminhada (veja a rota)", "ty": "Privado (Einstein)", "lab": false, "lat": "-23.58469", "lon": "-46.66342", "site": null, "cv": {"url": "https://www.einstein.br/carreiras", "how": "Candidate-se no portal de carreiras do Einstein e filtre pela unidade. As vagas dos hospitais públicos geridos pelo Einstein ficam no mesmo portal.", "conf": "alta"}, "p": 15}, {"id": "hospital-s-o-luiz-jabaquara", "n": "Hospital São Luiz Jabaquara", "km": 6.9, "t": "40–55 min", "how": "Metrô L2 + L1 → Conceição + ônibus ou caminhada", "ty": "Privado", "lab": false, "lat": "-23.64362", "lon": "-46.64303", "site": "https://www.rededorsaoluiz.com.br/hospital/sao-luiz-jabaquara", "cv": {"url": "https://rededor.gupy.io/", "how": "Candidate-se no Gupy da Rede D'Or e filtre por Jabaquara.", "conf": "alta"}, "p": 7}, {"id": "einstein-vila-santa-catarina", "n": "Hospital Municipal Vila Santa Catarina (Einstein)", "km": 9.4, "t": "40–55 min", "how": "Metrô + ônibus pela Av. Santa Catarina (veja a rota)", "ty": "Público municipal (gestão Einstein)", "lab": false, "lat": "-23.65726", "lon": "-46.65378", "site": null, "cv": {"url": "https://www.einstein.br/carreiras", "how": "Candidate-se no portal de carreiras do Einstein e filtre pela unidade. As vagas dos hospitais públicos geridos pelo Einstein ficam no mesmo portal.", "conf": "alta"}, "p": 12}, {"id": "einstein-darcy-vargas", "n": "Hospital Infantil Darcy Vargas (Einstein)", "km": 12.8, "t": "60–80 min", "how": "Metrô + ônibus até o Morumbi (veja a rota)", "ty": "Público estadual (gestão Einstein)", "lab": false, "lat": "-23.59279", "lon": "-46.71093", "site": null, "cv": {"url": "https://www.einstein.br/carreiras", "how": "Candidate-se no portal de carreiras do Einstein e filtre pela unidade. As vagas dos hospitais públicos geridos pelo Einstein ficam no mesmo portal.", "conf": "alta"}, "p": 13}, {"id": "einstein-morumbi", "n": "Einstein Hospital Israelita – Morumbi", "km": 13.3, "t": "60–80 min", "how": "Metrô + ônibus ou CPTM + ônibus até o Morumbi (veja a rota)", "ty": "Privado (Einstein)", "lab": false, "lat": "-23.59997", "lon": "-46.71526", "site": "https://www.einstein.br/n/unidades/einstein-morumbi", "cv": {"url": "https://www.einstein.br/carreiras", "how": "Candidate-se no portal de carreiras do Einstein e filtre pela unidade. As vagas dos hospitais públicos geridos pelo Einstein ficam no mesmo portal.", "conf": "alta"}, "p": 1}, {"id": "sao-camilo-pompeia", "n": "Hospital São Camilo Pompeia", "km": 14.2, "t": "55–75 min", "how": "Metrô + ônibus até a Pompeia (veja a rota)", "ty": "Privado", "lab": false, "lat": "-23.53372", "lon": "-46.68882", "site": "https://hospitalsaocamilosp.org.br/pompeia/", "cv": {"url": "https://www.vagas.com.br/empregos/hospital-sao-camilo", "how": "As vagas da Rede São Camilo ficam no Vagas.com. Escolha a vaga e filtre pela unidade (Ipiranga ou Pompeia).", "conf": "alta"}, "p": 5}, {"id": "hospital-dom-alvarenga", "n": "Hospital Dom Alvarenga", "km": 1.7, "t": "15–25 min", "how": "Ônibus pela Av. Nazaré", "ty": "Privado", "lab": false, "lat": "-23.59640", "lon": "-46.60891", "site": "https://hospitalalvarenga.com.br/", "p": 10, "cv": {"url": "https://www.vagas.com.br/empregos/hospital-dom-alvarenga", "how": "Vagas no Vagas.com", "conf": "alta"}}];
+const KEY='radar-curriculos-v1';
+const DAY=864e5, RED_AT=3;
+let mem={};
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return mem}}
+function save(s){mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+let sent=load(), filter='all', sort='size';
+const fmt=n=>n.toFixed(1).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ORIG='-23.6033848,-46.618637';
+const maps=(o,d)=>`https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=${o}&destination=${d}`;
+const CONF={alta:'Portal confirmado',media:'Link provável',baixa:'Sem portal confirmado'};
+function hue(ms){return Math.round(130*(1-Math.min(ms/(RED_AT*DAY),1)))}
+function sendBtn(d){
+  const ts=sent[d.id];
+  if(!ts) return `<button class="sq" data-send="${d.id}" aria-label="Marcar currículo enviado: ${esc(d.n)}" title="Aperte quando enviar o currículo"><b>–</b><small>enviar</small></button>`;
+  const ms=Date.now()-ts, days=Math.floor(ms/DAY), when=new Date(ts);
+  const tip='Enviado em '+when.toLocaleDateString('pt-BR')+' às '+when.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. Aperte para atualizar.';
+  return `<button class="sq on" style="--h:${hue(ms)}" data-send="${d.id}" aria-label="Enviado há ${days} dias: ${esc(d.n)}. Aperte para atualizar" title="${tip}"><b>${days}</b><small>${days===1?'dia':'dias'}</small></button>`;
+}
+function card(d){
+  const cv=d.cv;
+  const link=cv.url||('https://www.google.com/search?q='+encodeURIComponent(d.n+' trabalhe conosco currículo'));
+  const label='Abrir página de vagas';
+  const c=d.lat+','+d.lon;
+  return `<article class="card" id="c-${d.id}">
+    <div class="top"><h2>${esc(d.n)}</h2><span class="tag ${d.lab?'lab':''}">${d.lab?'Laboratório':'Hospital'}</span></div>
+    <p class="kind">${esc(d.ty)}</p>
+    <div class="nums">
+      <div><small>Ida</small><b>${fmt(d.km)} <span>km</span></b></div>
+      <div><small>Volta</small><b>${fmt(d.km)} <span>km</span></b></div>
+      <div><small>Total</small><b>${fmt(d.km*2)} <span>km</span></b></div>
+    </div>
+    <div class="time"><span>Tempo por trajeto</span><b>${esc(d.t)}</b></div>
+    <p class="how">${esc(d.how)}</p>
+    <div class="routes">
+      <a class="btn" target="_blank" rel="noopener" href="${maps(ORIG,c)}">Rota de ida</a>
+      <a class="btn" target="_blank" rel="noopener" href="${maps(c,ORIG)}">Rota de volta</a>
+    </div>
+    <div class="cv">
+      <a class="btn" target="_blank" rel="noopener" href="${esc(link)}">${label}</a>
+      ${sendBtn(d)}
+    </div>
+  </article>`;
+}
+function visible(){
+  let L=DATA.filter(d=>filter==='all'||(filter==='hosp'&&!d.lab)||(filter==='lab'&&d.lab)||(filter==='pend'&&!sent[d.id])||(filter==='sent'&&sent[d.id]));
+  if(sort==='old') L=L.slice().sort((a,b)=>(sent[a.id]?sent[a.id]:Infinity)-(sent[b.id]?sent[b.id]:Infinity)||a.km-b.km);
+  else if(sort==='size') L=L.slice().sort((a,b)=>(a.p-b.p)||(a.km-b.km));
+  else L=L.slice().sort((a,b)=>a.km-b.km);
+  return L;
+}
+function stats(){
+  const n=DATA.filter(d=>sent[d.id]).length;
+  document.getElementById('count').textContent=n;
+  document.getElementById('of').textContent='de '+DATA.length+' currículos enviados';
+  document.getElementById('fill').style.width=(n/DATA.length*100)+'%';
+}
+function render(){
+  const L=visible();
+  document.getElementById('grid').innerHTML=L.length?L.map(card).join(''):'<p class="empty">Nenhum card neste filtro.</p>';
+  stats();
+}
+function refreshOne(id){
+  const d=DATA.find(x=>x.id===id), el=document.getElementById('c-'+id);
+  if(!el) return render();
+  const holder=document.createElement('div');holder.innerHTML=card(d);
+  el.replaceWith(holder.firstElementChild);
+  stats();
+}
+document.getElementById('grid').addEventListener('click',e=>{
+  const s=e.target.closest('[data-send]'); if(!s) return;
+  const id=s.dataset.send; sent[id]=Date.now(); save(sent);
+  if(filter==='pend'||sort==='old'){render()}else{refreshOne(id)}
+  const b=document.querySelector(`[data-send="${id}"]`); if(b) b.focus();
+});
+document.getElementById('chips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;
+  document.querySelectorAll('#chips .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render();
+});
+document.getElementById('sort').addEventListener('change',e=>{sort=e.target.value;render()});
+setInterval(()=>{ // atualiza cores e contagem de dias com a página aberta
+  DATA.forEach(d=>{if(sent[d.id]){const el=document.querySelector(`[data-send="${d.id}"]`);
+    if(el&&document.activeElement!==el){const hold=document.createElement('div');hold.innerHTML=sendBtn(d);
+      const nb=hold.querySelector('.sq');if(nb&&nb.innerHTML!==el.innerHTML){el.innerHTML=nb.innerHTML;el.style.setProperty('--h',nb.style.getPropertyValue('--h'))}}}});
+},60000);
+render();
+</script>
+
+</body></html>
